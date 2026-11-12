@@ -1204,3 +1204,23 @@ cold reviewer.
 - **Noise:** two harness artefacts: removing framework-managed toast nodes blanked the app; a positional field pick targeted the wrong field of a real record (caught on the review screen).
 - **PROPOSAL (patch) — applied in v1.24.0:** write targets by a stable attribute and read back before a real write (`references/test-data.md`).
 - **PROPOSAL (patch) — applied in v1.24.0:** observe UI state, never reset it by removing framework-managed nodes (Phase 2).
+
+## 2026-10-27, L3, backend API — runtime/platform upgrade (no application code change)
+
+- **Cases:** 103 (11 from the cold review, 5 discovered) · **Result:** 93 PASS / 6 FAIL / 4 BLOCKED · **Verdict:** GO WITH RISK.
+- **Caught by structure:** A/B against the previous runtime at every layer found all three runtime-caused changes (a stricter HTTP parser, a time-zone display name inside an error message, a header-count limit). The cold review contributed the container-lifecycle cases (signal handling at PID 1, boot-time egress) that produced two pre-existing S3s.
+- **Noise:** a generated artefact (ORM client) built from another branch's schema sat in a shared dependency folder and silently disabled one code path on **both** sides of the A/B — symmetric breakage is invisible to a differential oracle. A lane's start helper bound to a port another lane owned; the lead's cleanup then killed the other lane's process.
+- **Improvised:** frozen build copy + isolated generated client per run; per-lane database clones and per-lane cache/broker containers; a public-host TLS chain check against the runtime's bundled trust store.
+- **PROPOSAL (patch, P1):** Phase 0 inventory — "before an A/B run, assert that every generated artefact the build loads (ORM clients, codegen output, compiled assets) was generated from the checkout under test; a differential oracle cannot see a defect present on both sides."
+- **PROPOSAL (patch, P2):** Phase 2 — "a start helper refuses a port that is already bound, and teardown only kills a PID the lane recorded at start, never `whatever listens on :N`."
+- **PROPOSAL (patch, P2):** `references/backend-api.md` — add a "runtime/platform upgrade" checklist row: bundled trust-store diff against the dependency hosts, request-parser strictness (raw non-ASCII in the target), locale/time-zone data in user-visible strings, container signal handling and boot-time network dependencies.
+- **PROPOSAL (patch, P3):** Phase 2 — "never pass a secret's value to a command whose output is captured (e.g. `grep -c "$TOKEN"`); test for presence by name or by hash."
+
+## 2026-11-12, L2, backend API — read-only breakdown endpoint over a ledger (inside ship-check)
+
+- **Cases:** 51 (5 from the cold review) · **Result:** 43 PASS / 8 RECORDED / 0 FAIL after fixes · **Verdict:** GO WITH RISK.
+- **Caught by structure:** the cold review's top case (the ledger summing above the balance it explains) found the only S3. The sibling-oracle rule anchored the expectation: the sibling endpoint caps the same figure. The author's own list had the case but with no basis to call it a bug.
+- **Noise:** two fake FAILs from negative checks written as substring searches over a serialised body (`!body.includes('33')`), which matched unrelated numeric ids. Two setup errors from a DB CHECK constraint that the ORM schema does not show.
+- **Improvised:** a drift probe that writes the stored total below and above the sum of its parts, to test what a read-side breakdown shows when the two disagree.
+- **PROPOSAL (patch, P2) — applied in 1.25.0:** Phase 2, next to "compare values as values": a negative assertion ("X must not appear") is made on parsed fields, ids and amounts, never as a substring search over serialised output. Numbers and short strings collide with unrelated ids.
+- **PROPOSAL (patch, P3) — applied in 1.25.0:** `references/backend-api.md`: for an endpoint that breaks a stored total into parts, add a drift case where the parts sum above the total and one where they sum below it. Compare with how a sibling endpoint reports the same total.

@@ -1,6 +1,6 @@
 ---
 name: qa-engineer
-version: 1.24.0
+version: 1.25.0
 description: Act as the project's QA engineer before a change ships - risk analysis, a numbered case list designed with real test techniques (boundary values, equivalence classes, decision tables, pairwise), execution across functional, negative, boundary, permission, state, concurrency, data-integrity, resilience and security categories, every finding verified, closing with a severity-ranked report and a GO / NO-GO verdict. Use whenever the user asks to test, verify, validate, QA, break, stress, regression-check or pre-release review a feature, endpoint, screen, CLI command or change - including Turkish phrasings like "test et", "kapsamli test", "kirmaya calis", "QA yap" - and whenever you have just implemented something and are about to verify it. The default depth is a full sweep, not happy-path.
 ---
 
@@ -556,6 +556,10 @@ working blind or losing your place halfway.
   zeros, reformatting a date, serialising objects in insertion order) breaks on
   the first input the normaliser did not foresee and produces FAILs that are the
   harness's own.
+- **Make a negative assertion on parsed values, never on serialised text.** A
+  check that X must not appear compares parsed fields, ids and amounts. A
+  substring search over a serialised body (`!body.includes('33')`) matches
+  unrelated ids and numbers and produces FAILs that are the harness's own.
 - **Follow the smell.** When something looks off, stop marching through the
   list and dig: shrink the case to the minimal reproduction, vary one input at
   a time, find the boundary where behaviour flips. Then append the new cases you

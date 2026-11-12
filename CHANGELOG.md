@@ -3,6 +3,19 @@
 Semver. Every approved change is recorded here, along with which run's
 retrospective it came from. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.25.0] — 2026-11-12
+
+Motivation: retrospective of the 2026-11-12 run (L2, backend API, under
+ship-check). Two fake FAILs came from negative checks written as substring
+searches over a serialised body. The only S3 came from a breakdown summing
+above the stored total it explains.
+
+### Added
+- `SKILL.md` Phase 2: make a negative assertion on parsed values, never on
+  serialised text.
+- `references/backend-api.md`: drift cases for an endpoint that breaks a stored
+  total into parts (parts above and below the total), compared with a sibling.
+
 ## [1.24.0] — 2026-10-21
 
 Motivation: retrospective of the 2026-10-21 run (L2, web frontend, under

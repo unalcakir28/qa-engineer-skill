@@ -68,6 +68,10 @@ every endpoint — but each line you skip should be skipped knowingly.
 - Dates: end before start, same instant, DST jump, timezone of the *user* vs
   server vs DB, "today" near midnight, leap day, month-end arithmetic
   (`Jan 31 + 1 month`), age/duration off-by-one.
+- Breakdowns of a stored total: when an endpoint splits a stored total into
+  parts, add a drift case where the parts sum above the total and one where
+  they sum below it. Compare the result with how a sibling endpoint reports the
+  same total.
 
 ## Persistence and data integrity
 
