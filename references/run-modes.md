@@ -159,3 +159,22 @@ Eight rules that keep a parallel run honest:
   highest-risk categories (money, permissions, state, concurrency) by re-running
   them yourself. If a sampled PASS doesn't hold, re-verify that agent's entire
   group.
+
+## Model policy — don't ask, just apply
+
+Judgement stays on the strong model, mechanical work goes to the cheap one:
+
+- **Opus (the main session): Phase 0, 1, 3, 4, 6** — risk analysis, case design,
+  finding verification, triage, severity, verdict. These decide what gets tested
+  and what counts as a bug, they're where a miss becomes a production incident,
+  and they burn few tokens.
+- **Sonnet (subagents): Phase 2** — running the cases, issuing requests, writing
+  test code, collecting evidence. This is most of the token spend and it's
+  mechanical: the thinking already happened in the case list.
+
+So delegate execution to Sonnet subagents (`model: sonnet`) and keep design,
+verification and the verdict in the main session. You still own the verdict — a
+subagent reports statuses and evidence, it doesn't decide severity.
+
+If subagent model selection isn't available in this setup, just run with the
+session model and note it in the report. Never ask the user which model to use.

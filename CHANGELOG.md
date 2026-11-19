@@ -3,6 +3,31 @@
 Semver. Every approved change is recorded here, along with which run's
 retrospective it came from. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.25.1] — 2026-11-19
+
+Motivation: a review of the skill itself. `SKILL.md` had grown to 56 KB and is
+loaded in full on every invocation (including when other skills invoke it),
+while files under `references/` are read on demand. No behaviour change: every
+moved line is verbatim, and every phase in `SKILL.md` names the file it must
+read and when.
+
+### Changed
+- `SKILL.md`: each phase is now a short ordered checklist of its mandatory
+  steps, with a pointer that makes the full text a mandatory read at that step.
+  Front-matter, non-negotiables, kickoff, levels, scope tiers, the
+  catalogue-walking rules, Phase 5, Phase 6.5, escaped bugs, Phase 7 and the
+  anti-patterns are unchanged.
+- Phase 0 in full moved to the new `references/orient.md`.
+- Phase 1 in full appended to `references/case-list.md`.
+- The category catalogue table, "the surface decides" and the coverage
+  ledger/summary rules moved to the new `references/categories.md`.
+- Phase 2 in full and the parallelising paragraph moved to the new
+  `references/execution.md`.
+- Model policy appended to `references/run-modes.md`.
+- Phase 3 and Phase 4 in full appended to `references/reporting.md`.
+- Phase 6 in full appended to `references/qa-memory.md`.
+- `README.md`: structure section describes the new split.
+
 ## [1.25.0] — 2026-11-12
 
 Motivation: retrospective of the 2026-11-12 run (L2, backend API, under

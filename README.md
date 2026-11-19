@@ -17,9 +17,12 @@ skill triggers itself).
 
 ## Structure
 
-- `SKILL.md` — the whole process (kickoff, Phase 0–7, category catalogue,
-  rules)
-- `references/` — techniques, oracles, checklists, templates, test-data
+- `SKILL.md` — the whole process as a short checklist (non-negotiables,
+  kickoff, Phase 0–7, anti-patterns); each phase names the reference file it
+  must read
+- `references/` — the full text of each phase (`orient.md`, `case-list.md`,
+  `execution.md`, `reporting.md`, `qa-memory.md`), the 20-category catalogue
+  (`categories.md`), techniques, oracles, checklists, templates, test-data
   guide
 - `CHANGELOG.md` — semver release history; each entry says which run's
   retrospective it came from

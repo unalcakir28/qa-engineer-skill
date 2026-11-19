@@ -117,3 +117,64 @@ the one thing that makes the whole file worthless.
 3. **When a case keeps catching things**, promote it to an automated test and note
    the test's path in the row. The case list is the backlog of tests worth
    automating; the ones that never fail are cheap to keep as manual checks.
+
+## Phase 1 in full — designing the list
+
+Read this at the start of Phase 1, every run. `SKILL.md` keeps Phase 1 as a
+checklist of one-line steps; this is the full text.
+
+This is how testers actually work: design the cases first, then run them. Testing
+straight from your head means you discover the scenario list as you go, get bored
+around case 15, and call it done. So Phase 1 produces a **file** — a numbered
+case list — and Phase 2 does nothing but walk it.
+
+Build it from techniques, not from vibes. Read `references/techniques.md` and
+apply the ones that fit; each technique earns you cases you would not have
+thought of by staring at the screen.
+
+**The case list is a file, not a chat message.** Write it to
+`.qa/suites/<feature>.md` (reusable — see below) or, if the user has no `.qa/`,
+to `test-cases-<feature>-<date>.md`. Format, ID scheme and status values:
+`references/case-list.md`. One row per case:
+
+| ID | Tier | Category | Scenario | Basis | Precondition / data | Steps | Expected | Status | Evidence |
+|----|------|----------|----------|-------|---------------------|-------|----------|--------|----------|
+
+The **Basis** column is what keeps expectations honest — one short reference per
+case (`ticket §2`, `schema: unique(email)`, `oracle: history`, `oracle: claims`).
+When you're done designing, read the basis items backwards: any rule, acceptance
+criterion or documented promise with **no case pointing at it** is a coverage
+hole, and it goes in the report even if you chose not to test it.
+
+Every case gets a stable ID that you reuse in findings, in regression tests and
+on the next run. IDs are how "the coupon bug" becomes "KPN-042 failed again".
+**The ID prefix is per suite, declared at the top of the suite file** (a short
+unique slug of the feature — `KPN-001` for a coupon suite, never a bare
+`TC-001`): with one suite per feature, unprefixed numbers collide across suites
+and every cross-reference in `known-issues.md` silently becomes ambiguous.
+
+**Then show it before running.** Deliver the file and summarise it in a few
+lines: total case count, count per category, and which categories you're skipping
+with the reason. Default: hand it over and start executing right away — the file
+is there so the user can interrupt and add cases. If they say "let me approve the
+list first", wait for their review instead; if they add scenarios, append them
+with new IDs before you begin.
+
+**Then get it reviewed cold (L2 and above).** Hand the diff, the test basis and
+the finished case list to an independent reviewer — a subagent that did not see
+your reasoning — and ask for two things only: missing cases ranked by risk, and
+expectations not anchored in the basis. Point it explicitly at inputs the
+validation accepts but which leave the feature with no effect, or with no upper
+bound (the *Effect* oracle in `references/oracles.md`). This defect class passes
+every functional case, because the code does exactly what its author meant. Merge what survives with new IDs (mark
+them, e.g. `*`, and say in the summary how many came from the review) and
+correct the expectations it rightly challenged. This is mandatory when you wrote
+the change (non-negotiable #6) and the default otherwise: the reviewer's cases
+are where the mind that designed the list was not looking, and on past runs they
+are where the defects were. Skip it only at L1, and say so.
+
+**Reuse and grow the suite.** If `.qa/suites/<feature>.md` already exists from an
+earlier run, don't start from scratch: re-run the existing cases (that's your
+regression suite) and append new ones for what the current diff changed. This is
+the difference between testing a feature once and having a test suite — over a
+few releases the file becomes the project's real case inventory.

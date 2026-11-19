@@ -155,3 +155,87 @@ A finding is only useful if someone else can act on it. Before writing one down:
   believable.
 - State the depth you chose and what you skipped. Untested-and-declared is fine;
   untested-and-implied-tested is a lie the user will discover in production.
+
+## Phase 3 in full — verify every finding before you report it
+
+Read this in Phase 3, every run that has a candidate finding.
+
+A false alarm costs the user more than a missed minor bug: it teaches them to
+skim your reports. So each candidate finding gets an adversarial second pass —
+at L1 for S1/S2 findings, at L2 and L3 for all of them. Try to **refute** it:
+
+- Re-run it clean, from a fresh state, and confirm it reproduces. Once is an
+  anecdote.
+- Ask what else could explain it: stale build, a redeploy since the case ran, bad test data, my own wrong
+  request, a misread requirement, an env-only quirk, a harness bypass on the
+  path (a QA bootstrap that disables a check), a pre-existing bug unrelated
+  to this change (still a finding — but labelled as pre-existing).
+- **"Pre-existing" is a measurement, not a hunch.** That label decides whether
+  the finding blocks the release (`references/release-gate.md`), so it needs the
+  same evidence standard as the finding itself. With a baseline available, re-run
+  the probe against it and attach both outputs; without one, reading the diff and
+  the blame history is the fallback — and then the label is written as
+  *likely pre-existing*, not as fact.
+- Check `.qa/accepted-behaviours.md`: is this intended behaviour someone already
+  decided on?
+- Confirm "expected" is anchored in something real — a requirement, schema,
+  constraint, doc or convention. If nothing anchors it, it's an **open question**,
+  not a bug.
+- **A timing finding needs its benign orderings filtered out before it is a
+  number.** A run that interleaves events will also produce interleavings where
+  the outcome is simply correct — the state changed after the work finished, the
+  second actor arrived once the first had committed, the setting was applied after
+  everything it governs had already run. Counting those in makes the defect look
+  several times larger than it is and the whole finding collapses the moment
+  someone checks. So define, in the harness, what makes a round *genuinely* wrong
+  (some actor demonstrably observed the new state and the invariant still broke),
+  classify each round against it, and report the classified count with the benign
+  ones shown separately. One such finding first measured 13 bad rounds out of 25;
+  once the rounds where the change had simply arrived last were separated out, the
+  real number was 3 out of 30 — same defect, one tenth the claim.
+- Reduce to the minimal reproduction and capture the exact evidence.
+- **An artefact you eliminate is fixed where it lives, in the same run.** When a
+  FAIL turns out to be the harness — a script comparing the wrong things, a broken
+  query, a snapshot that includes a column some unrelated guard touches — correct
+  the script, or if that is not possible annotate the case row with the artefact
+  and the manual check that replaces it. Otherwise every later re-run of the same
+  script re-surfaces the same FAIL and someone diagnoses it again from scratch;
+  one follow-up run re-diagnosed two artefacts that the previous run had already
+  eliminated, because only the report remembered them.
+
+Anything that survives becomes a finding with `verified: yes`. Anything that
+doesn't either drops or moves to Risks with the reasoning shown. Never inflate
+severity to make a report look productive.
+
+## Phase 4 in full — report and give a verdict
+
+Read this at the start of Phase 4, every run.
+
+Write the report to a file — with QA memory: `.qa/reports/YYYY-MM-DD-<feature>.md`
+(never at the `.qa/` root); without: `test-report-<feature>-<date>.md` — and
+deliver it. Structure, severity rubric and templates:
+`references/reporting.md`.
+
+- Every finding: severity, one-line summary, exact repro steps, expected vs
+  actual, evidence (real response/log/DB row), and probable origin (`file:line`).
+- Separate **bugs** from **risks/observations** (real concern, no reproduction)
+  and from **open questions** (ambiguous requirement — don't guess).
+- Order by severity; lead the summary with the worst thing you found.
+- State the level you ran (and who chose it), the tier plan, the coverage summary
+  table, the case list with final statuses (or a link to its file), and the
+  techniques you applied — so the depth is auditable, not asserted.
+- **End with a release verdict: `GO` / `GO WITH RISK` / `NO-GO`**, the rule that
+  produced it, and the pre-production checklist. Both live in
+  `references/release-gate.md` — read it before writing the verdict.
+- **`BLOCKED` is a debt, not a footnote.** Every `BLOCKED` case goes into an
+  explicit "to run in another environment" list in the report — case ID, what blocks
+  it, and the environment where it *can* run. Carry the same list into
+  `.qa/regression-log.md` in Phase 6 as an input for the next run; a blocked case
+  that is never re-queued is a coverage hole wearing an honest label.
+- Add a short **"what a human still needs to check"** section: real payment
+  rails, e-mail deliverability, third-party sandbox gaps, visual/UX judgement,
+  real-load behaviour. Knowing your own blind spots is part of being trustworthy.
+- If you truly found nothing, say what you tried — the case list with statuses *is*
+  the answer, and far stronger than "looks good to me".
+- **In the default (report-only) mode this is where you stop.** Close with a
+  severity-ordered list of what you'd fix and one question: shall I fix these?

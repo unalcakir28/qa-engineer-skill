@@ -247,3 +247,48 @@ One more compounding move worth suggesting to the user: every regression test
 written during a run should be committed and wired into CI. The `.qa/` memory
 keeps *you* from repeating work; CI keeps the *codebase* from regressing between
 runs. Together they're the difference between a QA session and a QA practice.
+
+## Phase 6 in full — update the QA memory
+
+Read this at the start of Phase 6, every run, and do every item.
+
+Two minutes here is what makes the next run smarter than this one. Per
+`references/qa-memory.md`:
+
+- Append every confirmed bug to `.qa/known-issues.md` (with its permanent test).
+- Log this run in `.qa/regression-log.md`: date, scope tiers, area rotated,
+  verdict, counts.
+- **Add the run's metrics row to `.qa/metrics.md`** (template:
+  `references/qa-memory.md`): cases run, findings per severity, findings/case
+  density, false alarms killed in Phase 3, harness-caused fake FAILs, blocked
+  count, rough cost. This is what turns "the process is improving" into a
+  number: three runs from now, the fake-FAIL and false-alarm columns show
+  whether the rules are actually working. The `escaped` column starts at 0 and
+  is filled in later by the postmortem loop — the single most honest metric a
+  QA process has.
+- Refresh the `.qa/contracts/` snapshot to the shipped contract, and update
+  `.qa/environment.md` with anything the run taught you about the environment
+  (a dependency that turned out mocked, a new target, a changed URL).
+- **Keep `.qa/README.md` current:** update the suite index row (case count, last
+  run, verdict) and the uncovered-areas list. The index is how the next run
+  finds things without grepping the whole folder — a stale index is worse than
+  none.
+- Add any newly discovered must-never-break flow to `.qa/critical-flows.md`.
+- Record anything the user declared intended in `.qa/accepted-behaviours.md`, so
+  you never report it again.
+- Carry every `BLOCKED` case forward: list them in `.qa/regression-log.md` as
+  "next run, in <environment>" items, so the next run starts by clearing the debt
+  instead of rediscovering it.
+- Keep the suite honest: note any test that failed intermittently as flaky in the
+  log with a date, quarantine it out of the blocking path, and give it a deadline
+  — fix or delete within a few weeks. Unmanaged flakiness is how a suite becomes
+  noise that everyone ignores, and then a real regression hides in it.
+- **Prune the suite as deliberately as you grow it.** A suite that only grows
+  becomes unrunnable in three releases. After each run, tag the suite's cases:
+  **core** (re-run every time: the bug-reproducers, the money/permission/state
+  cases, one representative per equivalence class) and **swept** (ran clean twice
+  in a row on unchanged code: demote to the rotation pool — re-run only when
+  their area is tier A/B again or comes up in the tier D rotation). Merge
+  near-duplicate cases instead of keeping ten flavours of the same shape. Target:
+  the always-run core of a feature suite stays small enough to execute in one
+  agent's sitting; history is preserved in the file, not re-executed.
