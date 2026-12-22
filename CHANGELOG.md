@@ -3,6 +3,31 @@
 Semver. Every approved change is recorded here, along with which run's
 retrospective it came from. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.26.0] — 2026-12-22
+
+Motivation: nine approved proposals from four retrospectives. The 2026-11-30 run
+(L2, backend API) found silently dropped map keys and a value the storage layer
+rejected, and had 5 fake FAILs from a textbook 404. The two 2026-10-21 runs (L2)
+had 41 fake FAILs from an absence-based row classification, and a browser lane
+designed in full before it proved unreachable. The 2026-10-27 run (L3, runtime
+upgrade) had a stale generated client that broke both sides of the A/B alike, and
+a cleanup that killed another lane's process.
+
+### Added
+- `references/edge-data.md`: keys of a free-form object or map, and a lone UTF-16
+  surrogate.
+- `references/case-list.md`: call an existing not-found and validation path
+  before writing the first expected error status.
+- `references/oracles.md`: classify rows by the system's own discriminator, not
+  by an absent response field.
+- Phase 0 (`SKILL.md`, `references/orient.md`): open the target once with the
+  run's own tool before designing cases for that surface.
+- Phase 0 and `references/techniques.md` §11: before an A/B run, prove that each
+  build's generated artefacts come from its own checkout.
+- Phase 2 (`SKILL.md`, `references/execution.md`): start and stop only the run's
+  own processes, and never pass a secret's value to a captured command.
+- `references/backend-api.md`: runtime or platform upgrade checklist.
+
 ## [1.25.1] — 2026-11-19
 
 Motivation: a review of the skill itself. `SKILL.md` had grown to 56 KB and is

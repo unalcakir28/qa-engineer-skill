@@ -144,6 +144,20 @@ every endpoint — but each line you skip should be skipped knowingly.
 - Rate limiting: the request that hits the limit, the one after, and whether the
   limiter is per-user or global (and bypassable by changing a header).
 
+## Runtime or platform upgrade
+
+The application code may not have changed at all, so run these against the
+previous runtime as an A/B (`techniques.md` §11):
+
+- Trust store: compare the certificates bundled with the old and the new runtime
+  against the TLS chain of every host the system calls.
+- Request parsing: raw non-ASCII bytes in the request target, malformed or
+  duplicate headers, header count and size limits.
+- Locale and time-zone data: names and formats that reach a user-visible string,
+  including error messages.
+- Container lifecycle: signal handling when the process runs as PID 1 (graceful
+  stop, exit code), and which network hosts it needs at boot.
+
 ## Security probes (report, don't weaponise)
 
 - Injection: SQL/NoSQL/command/template payloads in every string field and every

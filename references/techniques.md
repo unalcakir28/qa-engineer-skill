@@ -173,6 +173,8 @@ cause this, or was it always broken?* — from an argument into a measurement.
 Setup: the current build on one instance, the baseline (merge base, previous
 tag, or whatever is deployed today) on another, both pointed at one shared
 database or fixture set. Every probe worth attributing is then issued twice.
+First prove that the generated artefacts each build loads come from its own
+checkout: a stale one shared by both sides is invisible to the comparison.
 
 What it buys, in order of value:
 

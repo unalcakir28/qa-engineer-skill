@@ -96,6 +96,12 @@ the one thing that makes the whole file worthless.
 - **Expected must be checkable and anchored.** Not "returns an error" but "400 +
   `code=COUPON_EXPIRED`, no order created". If nothing in the requirements or
   schema anchors your expectation, that's an open question, not a case.
+- **Take error expectations from a real answer.** Before writing the first
+  expected error status, call one existing not-found path and one existing
+  validation path of the same surface, and copy their status and envelope into
+  the expectations. The rule behind it is in `oracles.md` ("the project's own
+  conventions over textbook ones"); this call is what keeps it from being
+  skipped when expectations are written in bulk.
 - **Write money, quantity and counter deltas as the expected number**
   (`balance 1000 → 994`), never as the rule for computing it ("the refunded part
   goes back"). Leaving the arithmetic to the executor has two failure modes: they

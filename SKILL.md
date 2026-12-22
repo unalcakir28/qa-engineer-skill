@@ -1,6 +1,6 @@
 ---
 name: qa-engineer
-version: 1.25.1
+version: 1.26.0
 description: Act as the project's QA engineer before a change ships - risk analysis, a numbered case list designed with real test techniques (boundary values, equivalence classes, decision tables, pairwise), execution across functional, negative, boundary, permission, state, concurrency, data-integrity, resilience and security categories, every finding verified, closing with a severity-ranked report and a GO / NO-GO verdict. Use whenever the user asks to test, verify, validate, QA, break, stress, regression-check or pre-release review a feature, endpoint, screen, CLI command or change - including Turkish phrasings like "test et", "kapsamli test", "kirmaya calis", "QA yap" - and whenever you have just implemented something and are about to verify it. The default depth is a full sweep, not happy-path.
 ---
 
@@ -188,13 +188,15 @@ line.
    - **The environment capability inventory** (`.qa/environment.md`): every
      external dependency *real / mocked / absent* per target; a case needing an
      absent one is `BLOCKED (environment)` **at design time**, unless a QA-only
-     bootstrap can replace a mere lookup. Never credentials in the manifest.
+     bootstrap can replace a mere lookup. Open the target once with the browser or
+     tool the run will use. Never credentials in the manifest.
    - **The fixture inventory**: what the target holds per entity and what is
      missing; a case whose precondition is missing is `BLOCKED (fixture)` **at
      design time**, with the unblocking seed step named.
    - **The baseline question**: can the pre-change build run against the same
      data store? Decide the A/B run now (`references/techniques.md` §11), or say
-     why it doesn't apply.
+     why it doesn't apply. Each build's generated artefacts must come from its own
+     checkout.
    - **The access playbook**: each auth surface and how to obtain its credential
      — documented → use it; derivable → extract it; neither → ask once and write
      the answer into the manifest. A credential bypass means a second instance
@@ -304,7 +306,8 @@ phase; each step here is one line.
    Never execute a case that isn't in the list.
 2. **Re-read the target's revision at every phase boundary**, and **check which
    process serves the target**, and who else consumes its data store and
-   queues, before trusting it.
+   queues, before trusting it. **Start and stop only your own processes**: never
+   take a bound port, kill only a PID the run recorded.
 3. **Execute for real:** exploratory first against the running system (response,
    DB and logs), then automated tests for the sharpest cases, then the machines
    in `references/automation-toolbox.md` (at L3, at least those matching the
@@ -318,7 +321,8 @@ phase; each step here is one line.
    on parsed values, never on serialised text.
 6. **Follow the smell**, and test what the system *allows*, not just what the
    UI offers.
-7. **Archive the raw evidence** in `.qa/evidence/` — never committed.
+7. **Archive the raw evidence** in `.qa/evidence/` — never committed. Never pass
+   a secret's value to a command whose output is captured.
 8. **Never fabricate a result**: not run is `NOT RUN`; blocked by the
    environment is `BLOCKED`, and you keep going with what you can run.
 

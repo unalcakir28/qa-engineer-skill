@@ -35,7 +35,7 @@ wrong" into an argument the developer can act on.
 | **World** | Does it make sense against plain reality? | negative quantities, orders shipped before payment, ages of 700, 31 February |
 | **Effect** | Does every value the input accepts actually change behaviour? | for each validation bound, put the accepted extreme next to the moment or threshold where the feature acts. An accepted value under which the feature does nothing (a schedule that fires before anything can be scheduled, a limit no one can reach) is a defect, even when the code does what its author meant. So is a value that freezes state indefinitely. A bound that a sibling input has and the new input lacks (a maximum count with no matching maximum date) points to one |
 
-Two more that are mechanical and worth automating:
+More rules, most of them mechanical and worth automating:
 
 - **Consistency within the data**: the same fact computed two ways must agree —
   line items vs. order total, the counter vs. `COUNT(*)`, the list response vs.
@@ -49,6 +49,10 @@ Two more that are mechanical and worth automating:
   dedicated status). An expectation copied from a style guide the project never
   adopted produces false FAILs. A deviation from the project's own convention is
   the finding; a deviation from the textbook is at most an open question.
+- **Classify rows by the system's own discriminator**: an invariant that sorts
+  rows into kinds must use the type or foreign-key column in the source of truth,
+  not the absence of an optional field in the response. Seeded and legacy rows
+  break an absence-based rule first, and each one is a false FAIL.
 
 ## Metamorphic relations — an oracle when you can't know the exact answer
 

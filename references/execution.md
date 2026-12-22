@@ -25,6 +25,13 @@ working blind or losing your place halfway.
   connected to the same store or broker. With a foreign consumer present, verify
   at a level that does not go through the queue, and leave that process alone:
   it is not yours to stop.
+- **Start and stop only your own processes.** A start helper refuses a port that
+  is already bound instead of sharing or freeing it, and records the PID it
+  started. Teardown kills only a recorded PID, never "whatever listens on :N":
+  that can be another lane's instance or the user's own.
+- **Never pass a secret's value to a command whose output is captured** (e.g.
+  `grep -c "$TOKEN" file`): the value can end up in the log or the evidence.
+  Test for its presence by name or by hash.
 - **Update the file as you go**, case by case: status + evidence on each row, not
   a batch write at the end. If the run is interrupted, the file shows exactly
   where it stopped and what's left.

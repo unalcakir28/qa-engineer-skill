@@ -66,6 +66,10 @@ Then write down explicitly:
   subagent burns tokens discovering mid-run that a dependency doesn't exist, and
   the blocked cases are a plan, not a surprise. **Never write credentials into
   the manifest** — reference where they live instead.
+  **Probe the execution surface too**, before designing cases for it: open the
+  target URL once with the browser or tool the run will use. A refused navigation
+  (certificate, approval, sign-in) makes every case on that surface
+  `BLOCKED (environment)` at design time, not mid-run.
   Before blocking a case on an absent dependency, check whether the dependency is
   only a *lookup* in front of the logic under test (an identity resolver, a
   signature check, a rate quote). If so, a QA-only bootstrap that replaces exactly
@@ -89,9 +93,13 @@ Then write down explicitly:
   my change" a measured fact rather than a claim, and the verdict rules depend on
   that distinction. Decide it here, in Phase 0, because it shapes the case list
   (each attributable probe gets run twice) and because the baseline must be
-  validated before any result from it is trusted. If it doesn't apply, say which
-  reason — nothing to compare, schemas can't be shared, old code would corrupt
-  migrated data.
+  validated before any result from it is trusted. Validating includes the
+  generated artefacts each build loads (ORM clients, codegen output, compiled
+  assets): show that they were generated from the checkout under test. One left
+  in a shared dependency folder by another branch breaks both sides alike, and a
+  differential oracle cannot see a defect present on both. If it doesn't apply,
+  say which reason — nothing to compare, schemas can't be shared, old code would
+  corrupt migrated data.
 - **The access playbook — how this project is tested, learned once.** Every
   project authenticates differently (API tokens, JWT flows, basic auth, session
   cookies, signed webhooks — often several at once, per endpoint group). The
